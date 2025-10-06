@@ -22,7 +22,7 @@ class Stock:
         Note:
             This is a placeholder implementation and currently does nothing.
         """
-        pass
+        return Decimal("100")
 
 
 class Portfolio:
@@ -65,9 +65,13 @@ class Portfolio:
         for stock, expected_distribution in self.allocations:
             expected_stock_balance = expected_distribution * total_portfolio_value
             expected_stock_amount = expected_stock_balance / stock.current_price()
-            current_quantity = self.stocks[stock.symbol]["quantity"]
+            current_quantity = self.stocks.get(stock.symbol, {"quantity": 0})["quantity"]
 
             stocks_adjustments[stock.symbol] = expected_stock_amount - current_quantity
+
+        for stock_symbol, stock_data in self.stocks.items():
+            if stock_symbol not in stocks_adjustments:
+                stocks_adjustments[stock_symbol] = -stock_data["quantity"]
 
         return stocks_adjustments
 
@@ -100,9 +104,12 @@ class Portfolio:
 if __name__ == "__main__":
     stock1 = Stock("AAPL")
     stock2 = Stock("GOOGL")
-    portfolio = Portfolio([(stock1, Decimal("0.5")), (stock2, Decimal("0.5"))])
+    stock3 = Stock("MSFT")
+    stock4 = Stock("TSLA")
+    portfolio = Portfolio([(stock1, Decimal("0.5")), (stock2, Decimal("0.25")), (stock4, Decimal("0.25"))])
     portfolio.add_stock(stock1, 10)
     portfolio.add_stock(stock2, 20)
+    portfolio.add_stock(stock3, 30)
     rebalance = portfolio.rebalance()
     for stock, quantity in rebalance.items():
         if quantity > 0:
